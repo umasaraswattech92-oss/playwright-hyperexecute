@@ -1,0 +1,48 @@
+version: "0.1"
+
+globalTimeout: 90
+
+runson: linux
+
+autosplit: true
+concurrency: 2
+
+matrix:
+  os: [windows, linux]
+  browser: [chrome]
+
+env:
+  BASE_URL: "https://www.testmuai.com/selenium-playground/"
+  TEST_MESSAGE: "Welcome to TestMu AI"
+  AUTH_TOKEN: ${SECRET_AUTH_TOKEN}
+
+cache:
+  key: npm-cache
+  paths:
+    - node_modules
+
+pre:
+  - npm install
+  - npx playwright install --with-deps
+
+testDiscovery:
+  type: raw
+  mode: dynamic
+  command: |
+    ls tests/*.spec.ts
+
+testRunnerCommand: |
+  npx playwright test {{testFile}}
+
+artifacts:
+  upload:
+    - name: Playwright Reports
+      path:
+        - playwright-report
+        - test-results
+    - name: Videos & Screenshots
+      path:
+        - test-results/**
+
+post:
+  - echo "Test execution completed"
